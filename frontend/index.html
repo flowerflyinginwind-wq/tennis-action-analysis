@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3ecf8e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="网球教练" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <title>AI 网球教练</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>AI 网球教练</h1>
+      <p class="subtitle">上传侧拍视频，分析正手、反手或发球并获取改进建议</p>
+    </header>
+
+    <section class="card tips" id="guideForehand">
+      <h2>正手拍摄指引</h2>
+      <p class="guide-lead">正侧方（90°）最准确；45° 斜侧可用但精度会下降。不要用比赛转播或正前方拍摄。</p>
+
+      <div class="angle-grid">
+        <div class="angle-card angle-card--best">
+          <div class="angle-badge">推荐</div>
+          <svg class="angle-diagram" viewBox="0 0 200 140" aria-hidden="true">
+            <rect x="0" y="0" width="200" height="140" fill="#111822" rx="8"/>
+            <line x1="100" y1="20" x2="100" y2="120" stroke="#3ecf8e" stroke-width="2" stroke-dasharray="4 4"/>
+            <text x="100" y="14" fill="#9aa8b8" font-size="9" text-anchor="middle">球网</text>
+            <circle cx="42" cy="78" r="10" fill="#3ecf8e"/>
+            <text x="42" y="81" fill="#062015" font-size="8" text-anchor="middle">机</text>
+            <circle cx="118" cy="78" r="11" fill="#7ee7b8"/>
+            <text x="118" y="81" fill="#062015" font-size="8" text-anchor="middle">人</text>
+            <line x1="129" y1="78" x2="168" y2="78" stroke="#e8eef5" stroke-width="2" marker-end="url(#arrow)"/>
+            <defs>
+              <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <polygon points="0 0, 6 3, 0 6" fill="#e8eef5"/>
+              </marker>
+            </defs>
+            <text x="148" y="70" fill="#9aa8b8" font-size="8" text-anchor="middle">挥拍</text>
+          </svg>
+          <h3>正侧方 90°</h3>
+          <p>手机与球员成直角，站在底线侧面 3–5 米。全身横向入镜，转体与击球点测量最准。</p>
+        </div>
+
+        <div class="angle-card">
+          <div class="angle-badge angle-badge--ok">可用</div>
+          <svg class="angle-diagram" viewBox="0 0 200 140" aria-hidden="true">
+            <rect x="0" y="0" width="200" height="140" fill="#111822" rx="8"/>
+            <line x1="100" y1="20" x2="100" y2="120" stroke="#3ecf8e" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="30" cy="48" r="10" fill="#5a9fd4"/>
+            <text x="30" y="51" fill="#062015" font-size="8" text-anchor="middle">机</text>
+            <line x1="38" y1="54" x2="108" y2="88" stroke="#5a9fd4" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text x="58" y="62" fill="#9aa8b8" font-size="8">45°</text>
+            <circle cx="118" cy="88" r="11" fill="#7ee7b8"/>
+            <text x="118" y="91" fill="#062015" font-size="8" text-anchor="middle">人</text>
+            <line x1="129" y1="88" x2="168" y2="88" stroke="#e8eef5" stroke-width="2"/>
+          </svg>
+          <h3>斜侧方 45°</h3>
+          <p>介于侧面与斜前方之间。能用，但转体、站位等指标更容易偏差。</p>
+        </div>
+      </div>
+
+      <ul class="guide-checklist">
+        <li><strong>机位高度</strong>：腰部到胸部（约 1–1.2 米），不要俯拍或贴地</li>
+        <li><strong>画面内容</strong>：头、脚、球拍全程可见；只录一次完整正手</li>
+        <li><strong>时长</strong>：5–10 秒，光线充足，画面尽量稳定（过长视频会自动截取挥拍片段）</li>
+        <li><strong>右手球员</strong>：手机放在球员非持拍一侧（侧身对网时的左侧或右侧）</li>
+      </ul>
+
+      <details class="guide-avoid">
+        <summary>避免这些机位</summary>
+        <ul>
+          <li>正前方 / 正后方：看不清击球点与转体</li>
+          <li>比赛转播、远景镜头：人物太小，易误判（如测出极低转体分数）</li>
+          <li>过高俯拍、过低仰拍：肩髋角度失真</li>
+          <li>距离太近：挥拍时身体容易出画</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card tips hidden" id="guideServe">
+      <h2>发球拍摄指引</h2>
+      <p class="guide-lead">正侧方（90°）拍摄完整发球：抛球 → 引拍 → 击球 → 随挥。一次只录一发。</p>
+
+      <div class="angle-grid">
+        <div class="angle-card angle-card--best">
+          <div class="angle-badge">推荐</div>
+          <svg class="angle-diagram" viewBox="0 0 200 140" aria-hidden="true">
+            <rect x="0" y="0" width="200" height="140" fill="#111822" rx="8"/>
+            <line x1="100" y1="20" x2="100" y2="120" stroke="#3ecf8e" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="40" cy="78" r="10" fill="#3ecf8e"/>
+            <text x="40" y="81" fill="#062015" font-size="8" text-anchor="middle">机</text>
+            <circle cx="118" cy="55" r="11" fill="#7ee7b8"/>
+            <text x="118" y="58" fill="#062015" font-size="8" text-anchor="middle">人</text>
+            <line x1="118" y1="44" x2="118" y2="28" stroke="#e8eef5" stroke-width="2"/>
+            <circle cx="118" cy="24" r="4" fill="#ffd166"/>
+            <text x="132" y="28" fill="#9aa8b8" font-size="8">抛球</text>
+            <line x1="130" y1="55" x2="165" y2="70" stroke="#e8eef5" stroke-width="2"/>
+            <text x="155" y="66" fill="#9aa8b8" font-size="8">挥拍</text>
+          </svg>
+          <h3>正侧方 90°</h3>
+          <p>站在底线侧面 3–5 米，全身入镜。可清楚看到抛球高度、屈膝与头顶击球点。</p>
+        </div>
+
+        <div class="angle-card">
+          <div class="angle-badge angle-badge--ok">可用</div>
+          <h3>斜侧方 45°</h3>
+          <p>可用但抛球高度与击球点指标可能偏差，建议优先使用正侧方。</p>
+        </div>
+      </div>
+
+      <ul class="guide-checklist">
+        <li><strong>画面内容</strong>：从准备姿势到随挥完整入镜，非持拍手抛球全程可见</li>
+        <li><strong>机位高度</strong>：腰部到胸部，避免俯拍导致击球点测量偏低</li>
+        <li><strong>时长</strong>：5–10 秒，一次完整发球，光线充足、画面稳定</li>
+        <li><strong>练习环境</strong>：底线练习发球，避免比赛转播或远景镜头</li>
+      </ul>
+    </section>
+
+    <section class="card tips hidden" id="guideBackhand">
+      <h2>反手拍摄指引</h2>
+      <p class="guide-lead">站在<strong>反手侧</strong>正侧方 90° 拍摄。与正手机位相对：右手球员在球员左侧。双手反手请保证双手、球拍全程入镜。</p>
+
+      <div class="angle-grid">
+        <div class="angle-card angle-card--best">
+          <div class="angle-badge">推荐</div>
+          <svg class="angle-diagram" viewBox="0 0 200 140" aria-hidden="true">
+            <rect x="0" y="0" width="200" height="140" fill="#111822" rx="8"/>
+            <line x1="100" y1="20" x2="100" y2="120" stroke="#3ecf8e" stroke-width="2" stroke-dasharray="4 4"/>
+            <text x="100" y="14" fill="#9aa8b8" font-size="9" text-anchor="middle">球网</text>
+            <circle cx="42" cy="78" r="10" fill="#3ecf8e"/>
+            <text x="42" y="81" fill="#062015" font-size="8" text-anchor="middle">机</text>
+            <circle cx="118" cy="78" r="11" fill="#7ee7b8"/>
+            <text x="118" y="81" fill="#062015" font-size="8" text-anchor="middle">人</text>
+            <line x1="168" y1="78" x2="108" y2="78" stroke="#e8eef5" stroke-width="2" marker-end="url(#arrow-bh)"/>
+            <defs>
+              <marker id="arrow-bh" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+                <polygon points="6 0, 0 3, 6 6" fill="#e8eef5"/>
+              </marker>
+            </defs>
+            <text x="138" y="70" fill="#9aa8b8" font-size="8" text-anchor="middle">挥拍</text>
+            <line x1="108" y1="68" x2="98" y2="68" stroke="#ffd166" stroke-width="2"/>
+            <circle cx="96" cy="68" r="3" fill="#ffd166"/>
+            <text x="88" y="64" fill="#9aa8b8" font-size="7">双手</text>
+          </svg>
+          <h3>反手侧 90°</h3>
+          <p>右手球员：站在其<strong>左侧</strong> 3–5 米，与身体成直角。引拍、跨步、击球、随挥横向入镜，转体与握拍测量最准。</p>
+        </div>
+
+        <div class="angle-card">
+          <div class="angle-badge angle-badge--ok">可用</div>
+          <svg class="angle-diagram" viewBox="0 0 200 140" aria-hidden="true">
+            <rect x="0" y="0" width="200" height="140" fill="#111822" rx="8"/>
+            <line x1="100" y1="20" x2="100" y2="120" stroke="#3ecf8e" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="30" cy="48" r="10" fill="#5a9fd4"/>
+            <text x="30" y="51" fill="#062015" font-size="8" text-anchor="middle">机</text>
+            <line x1="38" y1="54" x2="108" y2="88" stroke="#5a9fd4" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text x="58" y="62" fill="#9aa8b8" font-size="8">45°</text>
+            <circle cx="118" cy="88" r="11" fill="#7ee7b8"/>
+            <text x="118" y="91" fill="#062015" font-size="8" text-anchor="middle">人</text>
+            <line x1="158" y1="88" x2="108" y2="88" stroke="#e8eef5" stroke-width="2" marker-end="url(#arrow-bh2)"/>
+            <defs>
+              <marker id="arrow-bh2" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+                <polygon points="6 0, 0 3, 6 6" fill="#e8eef5"/>
+              </marker>
+            </defs>
+          </svg>
+          <h3>斜侧方 45°</h3>
+          <p>挥拍路线更直观，但转体、握拍等指标易偏差。若用此角度，请留意报告中的可信度提示。</p>
+        </div>
+      </div>
+
+      <ul class="guide-checklist">
+        <li><strong>机位</strong>：右手球员站在其左侧（反手侧）3–5 米；左手球员则站在右侧</li>
+        <li><strong>画面内容</strong>：引拍、跨步、击球、随挥完整入镜；双手反手需看清双手</li>
+        <li><strong>机位高度</strong>：腰部到胸部，避免俯拍</li>
+        <li><strong>时长</strong>：5–10 秒，一次完整反手，光线充足、画面稳定</li>
+      </ul>
+
+      <details class="guide-avoid">
+        <summary>避免这些机位</summary>
+        <ul>
+          <li>正手侧拍摄：身体遮挡球拍，反手转体测不准</li>
+          <li>正前方 / 正后方：看不清击球点与转体</li>
+          <li>比赛转播、远景镜头：人物过小，易误判</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>球员信息</h2>
+      <div class="form-row">
+        <label>
+          分析类型
+          <select id="strokeType">
+            <option value="forehand">正手</option>
+            <option value="backhand">反手</option>
+            <option value="serve">发球</option>
+          </select>
+        </label>
+        <label id="backhandStyleWrap" class="hidden">
+          反手类型
+          <select id="backhandStyle">
+            <option value="one_handed">单手反手</option>
+            <option value="two_handed">双手反手</option>
+          </select>
+        </label>
+        <label>
+          惯用手
+          <select id="dominantHand">
+            <option value="right">右手</option>
+            <option value="left">左手</option>
+          </select>
+        </label>
+        <label>
+          水平
+          <select id="skillLevel">
+            <option value="beginner">初学者</option>
+            <option value="intermediate">进阶</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>上传视频</h2>
+      <input id="videoInput" type="file" accept="video/*" capture="environment" />
+      <p id="videoMeta" class="video-meta hidden"></p>
+      <div class="upload-actions">
+        <button id="scanBtn" class="secondary" disabled>检测动作片段</button>
+        <button id="analyzeBtn" class="primary" disabled>开始分析</button>
+      </div>
+      <p class="meta upload-hint">视频含多个动作时，先「检测动作片段」再选择要分析的一段。</p>
+      <section id="segmentPanel" class="segment-panel hidden" aria-label="检测到的动作片段">
+        <h3>选择要分析的片段</h3>
+        <div id="segmentList" class="segment-list"></div>
+      </section>
+      <div id="progress" class="progress hidden">
+        <div class="bar"></div>
+        <p id="progressText">上传中...</p>
+      </div>
+    </section>
+
+    <section id="errorBox" class="card error hidden" role="alert" aria-live="assertive">
+      <div class="error-head">
+        <span class="error-icon" aria-hidden="true">!</span>
+        <h2>分析失败</h2>
+      </div>
+      <p id="errorMessage" class="error-message"></p>
+      <p id="errorHint" class="error-hint meta"></p>
+    </section>
+
+    <section id="report" class="hidden">
+      <div id="reportExport">
+      <div id="warningsBox" class="card warnings hidden"></div>
+
+      <div class="card score-card">
+        <div class="score" id="scoreValue">--</div>
+        <p id="progressDelta" class="progress-delta hidden"></p>
+        <p id="reliabilityText" class="reliability hidden"></p>
+        <p id="summaryText"></p>
+        <p class="meta" id="metaText"></p>
+        <div class="share-actions">
+          <button type="button" id="copyReportBtn" class="secondary">复制报告</button>
+          <button type="button" id="shareReportBtn" class="secondary">分享</button>
+          <button type="button" id="exportImageBtn" class="secondary">保存长图</button>
+        </div>
+        <p id="shareToast" class="share-toast hidden"></p>
+      </div>
+
+      <div class="card">
+        <h2>改进建议</h2>
+        <div id="tipsList" class="tips-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>关键帧</h2>
+        <div id="keyFrames" class="key-frames"></div>
+      </div>
+
+      <div class="card">
+        <h2>推荐练习</h2>
+        <h3 id="drillName"></h3>
+        <ol id="drillSteps"></ol>
+      </div>
+
+      <div class="card">
+        <h2>生物力学指标</h2>
+        <p class="meta">相对你当前水平的参考区间（绿=达标，黄=接近，红=待改进）</p>
+        <div id="metricBars" class="metric-bars"></div>
+      </div>
+
+      <div class="card">
+        <h2>检测到的问题</h2>
+        <div id="metricsList" class="metrics-list"></div>
+      </div>
+      </div>
+
+      <div class="card chat-card">
+        <h2>追问教练</h2>
+        <p class="meta">基于本次分析结果提问，例如：「我转体为什么不足？」</p>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" placeholder="输入问题..." maxlength="300" />
+          <button type="submit" class="secondary">提问</button>
+        </form>
+        <div id="chatAnswer" class="chat-answer hidden"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>进步追踪</h2>
+      <div class="trend-tabs" id="trendTabs">
+        <button type="button" class="trend-tab active" data-stroke="all">全部</button>
+        <button type="button" class="trend-tab" data-stroke="forehand">正手</button>
+        <button type="button" class="trend-tab" data-stroke="backhand">反手</button>
+        <button type="button" class="trend-tab" data-stroke="serve">发球</button>
+      </div>
+      <p id="trendSummary" class="meta">完成至少 2 次分析后显示趋势</p>
+      <div id="trendCharts" class="trend-charts hidden">
+        <div class="trend-block">
+          <h3>得分</h3>
+          <div id="scoreTrend" class="trend-bars"></div>
+        </div>
+        <div class="trend-block">
+          <h3>髋旋转 (°)</h3>
+          <div id="hipTrend" class="trend-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="history-head">
+        <div>
+          <h2>最近分析</h2>
+          <p class="meta">点击记录回看报告 · 右侧可删除单条</p>
+        </div>
+        <button type="button" id="clearHistoryBtn" class="secondary history-clear hidden">清空全部</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="/static/video-compress.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

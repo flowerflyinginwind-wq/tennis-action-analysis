@@ -1,0 +1,18 @@
+{
+  "beginner": {
+    "toss_height_ratio": { "min": 0.55, "ideal": 0.75 },
+    "knee_bend_score": { "min": 0.35, "ideal": 0.55 },
+    "overhead_contact_score": { "min": 0.5, "ideal": 0.75 },
+    "follow_through_height": { "min": 0.6, "ideal": 0.85 },
+    "weight_transfer_score": { "min": 0.3, "ideal": 0.55 },
+    "wrist_speed_peak": { "min": 0.08, "ideal": 0.16 }
+  },
+  "intermediate": {
+    "toss_height_ratio": { "min": 0.6, "ideal": 0.8 },
+    "knee_bend_score": { "min": 0.45, "ideal": 0.65 },
+    "overhead_contact_score": { "min": 0.6, "ideal": 0.85 },
+    "follow_through_height": { "min": 0.7, "ideal": 0.9 },
+    "weight_transfer_score": { "min": 0.4, "ideal": 0.65 },
+    "wrist_speed_peak": { "min": 0.12, "ideal": 0.2 }
+  }
+}

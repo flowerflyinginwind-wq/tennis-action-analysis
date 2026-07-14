@@ -1,0 +1,13 @@
+issues:
+  late_contact:
+    metric: contact_point_forward
+  insufficient_unit_turn:
+    metric: hip_rotation_deg
+  low_follow_through:
+    metric: follow_through_height
+  no_weight_transfer:
+    metric: weight_transfer_score
+  narrow_stance:
+    metric: stance_width_ratio
+  arm_only_swing:
+    metric: hip_rotation_deg

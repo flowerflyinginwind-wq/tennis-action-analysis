@@ -1,0 +1,24 @@
+{
+  "beginner": {
+    "hip_rotation_deg": { "min": 35, "ideal": 50 },
+    "shoulder_turn_deg": { "min": 60, "ideal": 80 },
+    "unit_turn_score": { "min": 0.55, "ideal": 0.75 },
+    "contact_point_forward": { "min": 0.0, "ideal": 0.12 },
+    "contact_height_ratio": { "min": 0.45, "ideal": 0.65 },
+    "follow_through_height": { "min": 0.65, "ideal": 0.85 },
+    "weight_transfer_score": { "min": 0.35, "ideal": 0.6 },
+    "stance_width_ratio": { "min": 0.9, "ideal": 1.3 },
+    "wrist_speed_peak": { "min": 0.08, "ideal": 0.15 }
+  },
+  "intermediate": {
+    "hip_rotation_deg": { "min": 45, "ideal": 60 },
+    "shoulder_turn_deg": { "min": 70, "ideal": 90 },
+    "unit_turn_score": { "min": 0.65, "ideal": 0.85 },
+    "contact_point_forward": { "min": 0.05, "ideal": 0.18 },
+    "contact_height_ratio": { "min": 0.5, "ideal": 0.7 },
+    "follow_through_height": { "min": 0.75, "ideal": 0.9 },
+    "weight_transfer_score": { "min": 0.45, "ideal": 0.7 },
+    "stance_width_ratio": { "min": 1.0, "ideal": 1.4 },
+    "wrist_speed_peak": { "min": 0.12, "ideal": 0.2 }
+  }
+}

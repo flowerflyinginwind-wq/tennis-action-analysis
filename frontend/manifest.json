@@ -1,0 +1,18 @@
+{
+  "name": "AI 网球教练",
+  "short_name": "网球教练",
+  "description": "侧拍正手/发球视频分析与改进建议",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#3ecf8e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
