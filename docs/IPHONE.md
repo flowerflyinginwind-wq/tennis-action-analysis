@@ -4,14 +4,15 @@
 
 ## 两种打开方式
 
-### 长期独立使用（不用开电脑）
+### 长期独立使用（不用开电脑）— GitHub Pages
 
-1. 将本仓库推送到 GitHub（已完成）
-2. 仓库 **Settings → Pages → Build and deployment → GitHub Actions**
-3. 推送代码后 Actions 自动部署；在仓库 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions**（首次需手动设置）
-4. iPhone Safari 打开：  
+1. 打开仓库 **Settings → Pages**
+2. **Source** 选 **Deploy from a branch**（不是 GitHub Actions）
+3. **Branch** 选 **`gh-pages`**，目录选 **`/ (root)`**，保存
+4. 打开 **Actions**，等 **Deploy iPhone Pages** 变绿 ✓（失败就点 Re-run）
+5. iPhone Safari 打开：  
    **https://flowerflyinginwind-wq.github.io/tennis-action-analysis/**
-5. 分享 → **添加到主屏幕**；首次需联网下载模型
+6. 分享 → **添加到主屏幕**（首次需联网下载模型）
 
 ### 方式 A：电脑开服务（开发 / 局域网）
 
