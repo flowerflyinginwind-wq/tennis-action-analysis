@@ -34,6 +34,50 @@ h1 {
 
 .subtitle { color: var(--muted); margin: 0; }
 
+.center-link {
+  margin-top: 8px;
+}
+
+.center-link a {
+  color: var(--accent);
+}
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.offline-banner--ready {
+  background: rgba(62, 207, 142, 0.15);
+  color: #7ee7b8;
+}
+
+.offline-banner--warn {
+  background: rgba(255, 193, 7, 0.12);
+  color: #ffd666;
+}
+
+.offline-banner--error {
+  background: rgba(255, 107, 107, 0.12);
+  color: #ff9b9b;
+}
+
+.offline-guide .offline-steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+.offline-guide code {
+  font-size: 0.85em;
+  color: #b8d4ff;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--border);

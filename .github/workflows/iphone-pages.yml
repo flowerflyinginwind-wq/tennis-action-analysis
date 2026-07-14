@@ -1,0 +1,65 @@
+# Deploy iPhone standalone app to GitHub Pages (project site)
+name: Deploy iPhone Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build static site for GitHub Pages
+        run: |
+          set -e
+          mkdir -p _site/static/js/iphone
+          cp frontend/iphone.html _site/index.html
+          cp frontend/styles.css frontend/iphone.css _site/static/
+          cp frontend/icon.svg _site/static/
+          cp frontend/manifest-iphone.json _site/manifest-iphone.json
+          cp frontend/sw-iphone.js _site/sw-iphone.js
+          cp -r frontend/js/iphone _site/static/js/
+
+          # Project Pages URL: https://<user>.github.io/<repo>/
+          for f in _site/index.html; do
+            sed -i 's|href="/static/|href="./static/|g' "$f"
+            sed -i 's|src="/static/|src="./static/|g' "$f"
+            sed -i 's|href="/manifest-iphone.json"|href="./manifest-iphone.json"|g' "$f"
+            sed -i 's|href="/"|href="https://github.com/flowerflyinginwind-wq/tennis-action-analysis"|g' "$f"
+          done
+
+          sed -i 's|register("/sw-iphone.js")|register("./sw-iphone.js")|g' _site/static/js/iphone/app.js
+
+          sed -i 's|"/iphone"|"./index.html"|g' _site/sw-iphone.js
+          sed -i 's|"/static/|"./static/|g' _site/sw-iphone.js
+          sed -i 's|"/manifest-iphone.json"|"./manifest-iphone.json"|g' _site/sw-iphone.js
+
+          sed -i 's|"start_url": "/iphone"|"start_url": "./"|g' _site/manifest-iphone.json
+          sed -i 's|"scope": "/"|"scope": "./"|g' _site/manifest-iphone.json
+
+          echo "Built static site:"
+          find _site -type f | head -30
+
+      - uses: actions/configure-pages@v4
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

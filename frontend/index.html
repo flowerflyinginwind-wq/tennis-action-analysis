@@ -12,11 +12,25 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <div id="offlineBanner" class="offline-banner hidden" role="status" aria-live="polite"></div>
   <main class="container">
     <header>
       <h1>AI 网球教练</h1>
       <p class="subtitle">上传侧拍视频，分析正手、反手或发球并获取改进建议</p>
+      <p class="meta center-link"><a href="/iphone">iPhone 独立版（无需电脑，本机分析正手）</a></p>
     </header>
+
+    <section class="card offline-guide" id="offlineGuide">
+      <h2>离线使用</h2>
+      <p class="guide-lead">模型下载后，分析、报告、历史记录均可在无互联网环境下运行（需本机或局域网内的分析服务）。</p>
+      <ol class="offline-steps">
+        <li>在电脑上运行 <code>backend\start.ps1</code>（首次会自动下载骨架模型）</li>
+        <li>浏览器打开 <code>http://127.0.0.1:8002</code>，确认顶部显示「离线就绪」</li>
+        <li>手机与电脑同一 WiFi，访问 <code>http://&lt;电脑IP&gt;:8002</code>（无需公网）</li>
+        <li>不配置 <code>OPENAI_API_KEY</code> 时，教练建议与追问均为本地规则</li>
+      </ol>
+      <p id="offlineStatusText" class="meta">正在检测离线状态…</p>
+    </section>
 
     <section class="card tips" id="guideForehand">
       <h2>正手拍摄指引</h2>
@@ -343,7 +357,7 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="/static/vendor/html2canvas.min.js"></script>
   <script src="/static/video-compress.js"></script>
   <script src="/static/app.js"></script>
 </body>

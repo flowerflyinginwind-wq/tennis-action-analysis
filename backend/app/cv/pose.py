@@ -39,13 +39,27 @@ LEFT_WRIST, RIGHT_WRIST = 15, 16
 LEFT_ANKLE, RIGHT_ANKLE = 27, 28
 
 
-def _model_path() -> Path:
+def pose_model_path() -> Path:
     models_dir = Path(__file__).resolve().parents[2] / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
-    model_file = models_dir / "pose_landmarker_lite.task"
+    return models_dir / "pose_landmarker_lite.task"
+
+
+def pose_model_ready() -> bool:
+    return pose_model_path().exists()
+
+
+def download_pose_model(force: bool = False) -> Path:
+    model_file = pose_model_path()
+    if force and model_file.exists():
+        model_file.unlink()
     if not model_file.exists():
         urllib.request.urlretrieve(MODEL_URL, model_file)
     return model_file
+
+
+def _model_path() -> Path:
+    return download_pose_model()
 
 
 def _create_landmarker() -> vision.PoseLandmarker:

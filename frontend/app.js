@@ -24,6 +24,8 @@ const copyReportBtn = document.getElementById("copyReportBtn");
 const exportImageBtn = document.getElementById("exportImageBtn");
 const shareToast = document.getElementById("shareToast");
 const videoMeta = document.getElementById("videoMeta");
+const offlineBanner = document.getElementById("offlineBanner");
+const offlineStatusText = document.getElementById("offlineStatusText");
 
 let selectedFile = null;
 let currentJobId = null;
@@ -59,9 +61,62 @@ const KEYFRAME_LABELS = {
 };
 
 let trendStrokeFilter = "all";
+let serverOnline = false;
+let offlineCapable = false;
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+window.addEventListener("online", () => refreshOfflineStatus());
+window.addEventListener("offline", () => refreshOfflineStatus());
+
+function setOfflineBanner(message, level = "ready") {
+  if (!offlineBanner) return;
+  offlineBanner.textContent = message;
+  offlineBanner.classList.remove("hidden", "offline-banner--ready", "offline-banner--warn", "offline-banner--error");
+  offlineBanner.classList.add(`offline-banner--${level}`);
+}
+
+function hideOfflineBanner() {
+  offlineBanner?.classList.add("hidden");
+}
+
+function updateActionButtons() {
+  const canAnalyze = Boolean(selectedFile) && serverOnline;
+  analyzeBtn.disabled = !canAnalyze;
+  scanBtn.disabled = !canAnalyze;
+}
+
+async function refreshOfflineStatus() {
+  try {
+    const resp = await fetch("/api/offline/status", { cache: "no-store" });
+    if (!resp.ok) throw new Error("status unavailable");
+    const data = await resp.json();
+    serverOnline = true;
+    offlineCapable = Boolean(data.offline_capable);
+
+    const notes = (data.notes || []).join(" ");
+    if (offlineStatusText) {
+      offlineStatusText.textContent = notes || "离线状态未知";
+    }
+
+    if (data.offline_capable) {
+      const netHint = navigator.onLine ? "已连接本机服务" : "离线模式（无需互联网）";
+      setOfflineBanner(`${netHint} · 骨架模型已就绪`, "ready");
+    } else {
+      setOfflineBanner("需联网下载骨架模型一次，请运行 backend\\scripts\\download_models.py", "warn");
+    }
+  } catch {
+    serverOnline = false;
+    offlineCapable = false;
+    if (offlineStatusText) {
+      offlineStatusText.textContent = "未连接分析服务。请先在本机运行 backend\\start.ps1。";
+    }
+    setOfflineBanner("未连接分析服务 — 请运行 backend\\start.ps1 后刷新页面", "error");
+  } finally {
+    updateActionButtons();
+  }
 }
 
 function updateGuide() {
@@ -100,8 +155,7 @@ videoInput.addEventListener("change", async () => {
   selectedSegmentIndex = null;
   preparedUploadFile = null;
   resetSegmentPanel();
-  analyzeBtn.disabled = !selectedFile;
-  scanBtn.disabled = !selectedFile;
+  updateActionButtons();
   await updateVideoMeta(selectedFile);
 });
 
@@ -143,7 +197,7 @@ function selectSegment(segment) {
   }
   renderSegmentList(scanSegments);
   analyzeBtn.textContent = "分析选中片段";
-  analyzeBtn.disabled = false;
+  updateActionButtons();
 }
 
 async function prepareUploadFile() {
@@ -211,9 +265,16 @@ async function runSegmentScan() {
     showError(err.message || "动作检测失败");
   } finally {
     progress.classList.add("hidden");
-    scanBtn.disabled = !selectedFile;
-    if (selectedSegmentIndex != null || !currentScanId) {
-      analyzeBtn.disabled = !selectedFile;
+    scanBtn.disabled = !serverOnline || !selectedFile;
+    if (selectedSegmentIndex != null) {
+      analyzeBtn.textContent = "分析选中片段";
+      analyzeBtn.disabled = !serverOnline || !selectedFile;
+    } else if (scanSegments.length > 1) {
+      analyzeBtn.textContent = "请先选择片段";
+      analyzeBtn.disabled = true;
+    } else {
+      updateActionButtons();
+      if (!selectedSegmentIndex) analyzeBtn.textContent = "开始分析";
     }
   }
 }
@@ -323,8 +384,7 @@ analyzeBtn.addEventListener("click", async () => {
     showError(err.message || "发生未知错误");
   } finally {
     progress.classList.add("hidden");
-    analyzeBtn.disabled = !selectedFile;
-    scanBtn.disabled = !selectedFile;
+    updateActionButtons();
     if (selectedSegmentIndex != null) {
       analyzeBtn.textContent = "分析选中片段";
     } else {
@@ -890,3 +950,5 @@ function sleep(ms) {
 
 loadHistory();
 loadTrends();
+refreshOfflineStatus();
+setInterval(refreshOfflineStatus, 30000);

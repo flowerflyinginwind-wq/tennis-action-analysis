@@ -28,6 +28,7 @@ from app.models.schemas import (
 )
 from app.metrics_catalog import get_metric_catalog
 from app.agents.segmenter import scan_video_segments
+from app.offline import get_offline_status
 from app.storage import (
     UPLOAD_DIR,
     clear_all_history,
@@ -66,6 +67,11 @@ def on_startup() -> None:
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/offline/status")
+def offline_status() -> dict:
+    return get_offline_status()
 
 
 @app.post("/api/video/scan", response_model=VideoScanResult)
@@ -252,10 +258,30 @@ def manifest():
     return FileResponse(path, media_type="application/manifest+json")
 
 
+@app.get("/manifest-iphone.json", include_in_schema=False)
+def manifest_iphone():
+    path = FRONTEND_DIR / "manifest-iphone.json"
+    return FileResponse(path, media_type="application/manifest+json")
+
+
 @app.get("/sw.js", include_in_schema=False)
 def service_worker():
     path = FRONTEND_DIR / "sw.js"
     return FileResponse(path, media_type="application/javascript")
+
+
+@app.get("/sw-iphone.js", include_in_schema=False)
+def service_worker_iphone():
+    path = FRONTEND_DIR / "sw-iphone.js"
+    return FileResponse(path, media_type="application/javascript")
+
+
+@app.get("/iphone", include_in_schema=False)
+def iphone_app():
+    path = FRONTEND_DIR / "iphone.html"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="iPhone 版未找到")
+    return FileResponse(path)
 
 
 if FRONTEND_DIR.exists():
