@@ -1,6 +1,9 @@
 import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 import { MODEL_URL, WASM_BASE } from "./constants.js";
-import { findMotionWindow, loadVideoFile, sampleVideoFrames } from "./motion.js";
+import { findMotionWindow, isIOS, loadVideoFile, sampleVideoFrames, sleep } from "./motion.js";
+
+let nextTimestampBlock = 0;
+const TIMESTAMP_BLOCK = 120000;
 
 function landmarksFromResult(result) {
   if (!result?.landmarks?.[0]) return null;
@@ -23,18 +26,22 @@ export async function createPoseLandmarker(onProgress) {
     minTrackingConfidence: 0.5,
   };
 
-  try {
-    return await PoseLandmarker.createFromOptions(vision, {
-      ...options,
-      baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
-    });
-  } catch {
-    onProgress?.("GPU 不可用，切换 CPU 模式…");
-    return PoseLandmarker.createFromOptions(vision, {
-      ...options,
-      baseOptions: { modelAssetPath: MODEL_URL, delegate: "CPU" },
-    });
+  // iOS Safari: CPU 模式更稳定
+  const delegates = isIOS() ? ["CPU"] : ["GPU", "CPU"];
+
+  let lastError = null;
+  for (const delegate of delegates) {
+    try {
+      onProgress?.(delegate === "CPU" ? "使用 CPU 模式加载模型…" : "加载模型…");
+      return await PoseLandmarker.createFromOptions(vision, {
+        ...options,
+        baseOptions: { modelAssetPath: MODEL_URL, delegate },
+      });
+    } catch (err) {
+      lastError = err;
+    }
   }
+  throw lastError || new Error("无法加载姿态模型，请联网后刷新重试");
 }
 
 export async function extractPoseSequence(file, landmarker, onProgress) {
@@ -47,7 +54,7 @@ export async function extractPoseSequence(file, landmarker, onProgress) {
     }
 
     const frames = [];
-    let timestampMs = 0;
+    let timestampMs = nextTimestampBlock + 1;
     const stepMs = 33 * 4;
 
     for (let i = 0; i < samples.length; i += 1) {
@@ -58,10 +65,13 @@ export async function extractPoseSequence(file, landmarker, onProgress) {
       if (landmarks) {
         frames.push({ frameIndex: i, timestampMs, landmarks });
       }
+      if (isIOS()) await sleep(8);
     }
 
+    nextTimestampBlock += TIMESTAMP_BLOCK;
+
     if (frames.length < 5) {
-      throw new Error("人体检测不足，请确保全身入镜并使用正侧方拍摄");
+      throw new Error("人体检测不足，请全身入镜、正侧方 90° 拍摄，背景尽量简洁");
     }
 
     return {
@@ -73,5 +83,7 @@ export async function extractPoseSequence(file, landmarker, onProgress) {
     };
   } finally {
     URL.revokeObjectURL(url);
+    video.removeAttribute("src");
+    video.load();
   }
 }

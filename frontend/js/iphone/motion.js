@@ -1,9 +1,56 @@
 import { FRAME_STRIDE, MAX_FRAMES, TARGET_WIDTH } from "./constants.js";
 
+export function isIOS() {
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+function waitEvent(target, name, timeoutMs = 12000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("视频加载超时，请换一段较短的视频重试"));
+    }, timeoutMs);
+    const onOk = () => {
+      cleanup();
+      resolve();
+    };
+    const onErr = () => {
+      cleanup();
+      reject(new Error("无法打开视频，请使用相册中的 MP4/MOV"));
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      target.removeEventListener(name, onOk);
+      target.removeEventListener("error", onErr);
+    };
+    target.addEventListener(name, onOk, { once: true });
+    target.addEventListener("error", onErr, { once: true });
+  });
+}
+
+async function primeVideoDecode(video) {
+  try {
+    const playPromise = video.play();
+    if (playPromise?.then) await playPromise;
+  } catch {
+    // iOS may block play(); seek can still work after metadata.
+  }
+  video.pause();
+  await seek(video, 0);
+}
+
 function resizeToCanvas(video, canvas) {
-  const scale = TARGET_WIDTH / video.videoWidth;
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  if (!vw || !vh) {
+    throw new Error("视频画面尚未解码，请重新选择视频");
+  }
+  const scale = TARGET_WIDTH / vw;
   const w = TARGET_WIDTH;
-  const h = Math.max(1, Math.round(video.videoHeight * scale));
+  const h = Math.max(1, Math.round(vh * scale));
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -11,26 +58,46 @@ function resizeToCanvas(video, canvas) {
   return ctx.getImageData(0, 0, w, h);
 }
 
-function seek(video, time) {
+export function seek(video, time) {
   return new Promise((resolve, reject) => {
-    const onError = () => reject(new Error("无法读取视频画面"));
+    const safeEnd = Number.isFinite(video.duration) && video.duration > 0 ? video.duration - 0.05 : 60;
+    const target = Math.min(Math.max(time, 0), Math.max(safeEnd, 0));
+
+    if (Math.abs(video.currentTime - target) < 0.02 && video.videoWidth > 0) {
+      resolve();
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      if (video.videoWidth > 0) resolve();
+      else reject(new Error("视频定位超时，请尝试更短的视频或从相册重新选择"));
+    }, isIOS() ? 10000 : 6000);
+
+    const onError = () => {
+      cleanup();
+      reject(new Error("无法读取视频画面"));
+    };
+    const onSeeked = () => {
+      cleanup();
+      resolve();
+    };
+    const cleanup = () => {
+      clearTimeout(timeout);
+      video.removeEventListener("error", onError);
+      video.removeEventListener("seeked", onSeeked);
+    };
+
     video.addEventListener("error", onError, { once: true });
-    video.addEventListener(
-      "seeked",
-      () => {
-        video.removeEventListener("error", onError);
-        resolve();
-      },
-      { once: true }
-    );
-    video.currentTime = Math.min(Math.max(time, 0), Math.max(video.duration - 0.05, 0));
+    video.addEventListener("seeked", onSeeked, { once: true });
+    video.currentTime = target;
   });
 }
 
 export async function findMotionWindow(video, onProgress) {
-  const duration = video.duration || 6;
+  const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 6;
   const maxScan = Math.min(duration, 12);
-  const step = 0.2;
+  const step = isIOS() ? 0.25 : 0.2;
   const canvas = document.createElement("canvas");
   let prev = null;
   const scores = [];
@@ -49,6 +116,7 @@ export async function findMotionWindow(video, onProgress) {
       times.push(t);
     }
     prev = img;
+    if (isIOS()) await sleep(16);
   }
 
   if (!scores.length) {
@@ -72,7 +140,7 @@ export async function sampleVideoFrames(video, startSec, endSec, onProgress) {
   const step = FRAME_STRIDE / 30;
 
   for (let t = startSec; t < endSec && frames.length < MAX_FRAMES; t += step) {
-    onProgress?.(`提取骨架 ${frames.length + 1}/${MAX_FRAMES}`);
+    onProgress?.(`提取画面 ${frames.length + 1}/${MAX_FRAMES}`);
     await seek(video, t);
     resizeToCanvas(video, canvas);
     const copy = document.createElement("canvas");
@@ -80,21 +148,45 @@ export async function sampleVideoFrames(video, startSec, endSec, onProgress) {
     copy.height = canvas.height;
     copy.getContext("2d").drawImage(canvas, 0, 0);
     frames.push({ canvas: copy, timeSec: t });
+    if (isIOS()) await sleep(16);
   }
   return frames;
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function loadVideoFile(file) {
+  if (!file) {
+    throw new Error("未选择视频");
+  }
+
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
+  video.preload = "auto";
   video.setAttribute("playsinline", "");
   video.setAttribute("webkit-playsinline", "");
+
   const url = URL.createObjectURL(file);
   video.src = url;
-  await new Promise((resolve, reject) => {
-    video.onloadedmetadata = resolve;
-    video.onerror = () => reject(new Error("无法打开视频，请使用 iPhone 拍摄的 MP4/MOV"));
-  });
-  return { video, url };
+
+  try {
+    video.load();
+    await waitEvent(video, "loadedmetadata");
+    if (!video.videoWidth || !Number.isFinite(video.duration) || video.duration <= 0) {
+      await primeVideoDecode(video);
+    }
+    if (!video.videoWidth) {
+      await waitEvent(video, "loadeddata", 8000).catch(() => {});
+    }
+    if (!video.videoWidth) {
+      throw new Error("无法解码视频画面。请在「设置→相机→格式」选「兼容性最佳」后重拍，或从相册选 MP4。");
+    }
+    return { video, url };
+  } catch (err) {
+    URL.revokeObjectURL(url);
+    throw err;
+  }
 }

@@ -1,9 +1,14 @@
+function newId() {
+  if (crypto?.randomUUID) return crypto.randomUUID();
+  return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 const KEY = "tennis-iphone-history";
 
 export function saveResult(result) {
   const items = listHistory();
   items.unshift({
-    id: crypto.randomUUID(),
+    id: newId(),
     at: result.at,
     score: result.coaching?.score,
     hip: result.metrics?.hip_rotation_deg,

@@ -29,7 +29,7 @@
         <li>用 Safari 打开本页，点击分享 → <strong>添加到主屏幕</strong></li>
         <li>首次分析需联网下载 AI 模型（约 6 MB，仅一次）</li>
         <li>之后可断网使用；从主屏幕图标打开体验最佳</li>
-        <li>拍摄：正侧方 90°，5–10 秒，全身入镜</li>
+        <li>拍摄：正侧方 90°，5–10 秒，全身入镜；分析时保持屏幕常亮</li>
       </ol>
       <p id="engineStatus" class="meta">正在准备本机分析引擎…</p>
     </section>
@@ -52,7 +52,11 @@
           </select>
         </label>
       </div>
-      <input id="videoInput" type="file" accept="video/*" capture="environment" />
+      <input id="videoInput" type="file" accept="video/mp4,video/quicktime,video/*" class="hidden" />
+      <div class="upload-actions">
+        <button type="button" id="recordVideoBtn" class="secondary">拍摄视频</button>
+        <button type="button" id="pickVideoBtn" class="secondary">从相册选择</button>
+      </div>
       <p id="videoMeta" class="video-meta hidden"></p>
       <button id="analyzeBtn" class="primary" disabled>开始本机分析</button>
       <div id="progress" class="progress hidden">
@@ -67,6 +71,7 @@
         <h2>分析失败</h2>
       </div>
       <p id="errorMessage" class="error-message"></p>
+      <p id="errorDetail" class="error-hint meta hidden"></p>
     </section>
 
     <section id="report" class="hidden">
