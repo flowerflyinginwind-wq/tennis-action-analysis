@@ -1,0 +1,16 @@
+.center-link {
+  text-align: center;
+  margin: 8px 0 24px;
+}
+
+.center-link a {
+  color: var(--accent);
+}
+
+#engineStatus.ready {
+  color: #7ee7b8;
+}
+
+#engineStatus.warn {
+  color: #ffd666;
+}

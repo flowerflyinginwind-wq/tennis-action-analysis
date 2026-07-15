@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3ecf8e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="网球教练" />
+  <link rel="manifest" href="./manifest-iphone.json" />
+  <link rel="icon" href="./static/icon.svg" type="image/svg+xml" />
+  <title>网球教练 · iPhone 独立版</title>
+  <link rel="stylesheet" href="./static/styles.css" />
+  <link rel="stylesheet" href="./static/iphone.css" />
+</head>
+<body>
+  <div id="offlineBanner" class="offline-banner offline-banner--ready" role="status">
+    iPhone 独立版 · 视频在手机上本地分析（无需电脑）
+  </div>
+
+  <main class="container">
+    <header>
+      <h1>网球教练</h1>
+      <p class="subtitle">iPhone 独立版 · 正手 · 本机分析</p>
+    </header>
+
+    <section class="card">
+      <h2>使用说明</h2>
+      <ol class="offline-steps">
+        <li>用 Safari 打开本页，点击分享 → <strong>添加到主屏幕</strong></li>
+        <li>首次分析需联网下载 AI 模型（约 6 MB，仅一次）</li>
+        <li>之后可断网使用；从主屏幕图标打开体验最佳</li>
+        <li>拍摄：正侧方 90°，5–10 秒，全身入镜；分析时保持屏幕常亮</li>
+      </ol>
+      <p id="engineStatus" class="meta">正在准备本机分析引擎…</p>
+    </section>
+
+    <section class="card">
+      <h2>分析正手</h2>
+      <div class="form-row">
+        <label>
+          惯用手
+          <select id="dominantHand">
+            <option value="right">右手</option>
+            <option value="left">左手</option>
+          </select>
+        </label>
+        <label>
+          水平
+          <select id="skillLevel">
+            <option value="beginner">初学者</option>
+            <option value="intermediate">进阶</option>
+          </select>
+        </label>
+      </div>
+      <input id="videoInput" type="file" accept="video/mp4,video/quicktime,video/*" class="hidden" />
+      <div class="upload-actions">
+        <button type="button" id="recordVideoBtn" class="secondary">拍摄视频</button>
+        <button type="button" id="pickVideoBtn" class="secondary">从相册选择</button>
+      </div>
+      <p id="videoMeta" class="video-meta hidden"></p>
+      <button id="analyzeBtn" class="primary" disabled>开始本机分析</button>
+      <div id="progress" class="progress hidden">
+        <div class="bar"></div>
+        <p id="progressText">处理中…</p>
+      </div>
+    </section>
+
+    <section id="errorBox" class="card error hidden" role="alert">
+      <div class="error-head">
+        <span class="error-icon" aria-hidden="true">!</span>
+        <h2>分析失败</h2>
+      </div>
+      <p id="errorMessage" class="error-message"></p>
+      <p id="errorDetail" class="error-hint meta hidden"></p>
+    </section>
+
+    <section id="report" class="hidden">
+      <div class="card score-card">
+        <div class="score" id="scoreValue">--</div>
+        <p id="reliabilityText" class="reliability hidden"></p>
+        <p id="summaryText"></p>
+        <p class="meta" id="metaText"></p>
+      </div>
+      <div class="card">
+        <h2>改进建议</h2>
+        <div id="tipsList"></div>
+      </div>
+      <div class="card">
+        <h2>推荐练习</h2>
+        <p id="drillName"></p>
+        <ul id="drillSteps"></ul>
+      </div>
+      <div class="card">
+        <h2>检测到的问题</h2>
+        <div id="issuesList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="history-head">
+        <h2>本机历史</h2>
+        <button type="button" id="clearHistoryBtn" class="secondary history-clear hidden">清空</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <p class="meta center-link">
+      <a href="https://github.com/flowerflyinginwind-wq/tennis-action-analysis">完整版说明（反手/发球需电脑后端）</a>
+    </p>
+  </main>
+
+  <script type="module" src="./static/js/iphone/app.js"></script>
+</body>
+</html>
